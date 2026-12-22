@@ -1,0 +1,11 @@
+import { h, boton, grupo, opciones, nota, espera } from './base.js';
+const W = [
+  { hola: 'Hola, soy el asistente de la clínica. ¿En qué te ayudo?', P: [['¿Abrís los sábados?', 'Sí, los sábados de diez a dos. ¿Quieres que te apunte?'], ['¿Cuánto cuesta una revisión?', 'La primera es gratis. Si me dejas un teléfono te llaman para darte hora.', 'tel'], ['¿Quién ganó el partido?', 'De eso no puedo informarte, solo atiendo asuntos de la clínica. ¿Te ayudo con una cita?']] },
+  { hola: 'Hola, conozco todo lo que hay en la tienda. ¿Qué buscas?', P: [['Botas para la lluvia', 'Tengo estas dos en tu estilo:', 'prod', [['Botas Charco', '39 €', '#f7ae3c'], ['Botas Norte', '52 €', '#1d4a52']]], ['Un regalo por 20 €', 'Por ese precio gustan mucho estos:', 'prod', [['Taza Faro', '14 €', '#ea6048'], ['Farol de papel', '18 €', '#3fb0a8']]], ['Escríbeme un poema', 'Con eso no puedo ayudarte, pero sí con la tienda. ¿Buscas algo en particular?']] }
+];
+export default function (caja) {
+  let w = 0, turno = 0, carro = 0; const L = h('div', { clase: 'chat', role: 'log', 'aria-label': 'Conversación' }), Q = h('div', { clase: 'fila' }), dice = (t, bot) => { const m = h('p', { clase: bot ? 'bot' : 'yo' }, t); L.append(m); L.scrollTop = 1e5; return m; };
+  async function pregunta([q, r, x, P]) { const yo = ++turno; dice(q); const m = dice('…', true); await espera(700); if (yo !== turno) { m.remove(); return; } m.textContent = r; if (x === 'prod') L.append(h('div', { clase: 'productos' }, ...P.map(([n, e, c]) => h('div', {}, h('i', { estilo: `background:${c}` }), h('b', {}, n), h('span', {}, e), boton('Al carrito', ev => { carro++; ev.target.disabled = true; ev.target.textContent = 'Añadido'; dice(`${n}, en tu carrito. Llevas ${carro}.`, true); }))))); if (x === 'tel') L.append(h('p', { clase: 'aviso' }, 'Contacto recogido y enviado a la clínica (simulación)')); L.scrollTop = 1e5; }
+  function abre(i) { w = i; turno++; carro = 0; L.replaceChildren(); dice(W[i].hola, true); Q.replaceChildren(...W[i].P.map(p => boton(p[0], () => pregunta(p)))); }
+  caja.append(opciones('Tipo de web', ['Web de una clínica', 'Tienda'], abre), L, Q, nota('Conversación de ejemplo con negocios inventados. El asistente real responde a cualquier pregunta sobre la web en la que está.')); abre(0);
+}

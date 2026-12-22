@@ -1,0 +1,11 @@
+export function h(tag, at = {}, ...hijos) { const e = document.createElement(tag); for (const k in at) { const v = at[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'clase') e.className = v; else if (k === 'estilo') e.style.cssText = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...hijos.flat().filter(x => x != null)); return e; }
+export const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+export const espera = ms => new Promise(r => setTimeout(r, window.__rapido ? 5 : ms));
+export function lienzo(w, hh, txt) { const c = h('canvas', { width: w, height: hh, role: 'img', 'aria-label': txt }); return { c, g: c.getContext('2d') }; }
+export function bucle(caja, f) { let vivo = true, ver = false, a = 0, t = 0, n = 0; const pide = () => { cancelAnimationFrame(n); n = requestAnimationFrame(paso); }; const io = new IntersectionObserver(l => { const v = l[l.length - 1].isIntersecting; if (v && !ver) { ver = true; a = performance.now(); pide(); } ver = v; }); io.observe(caja); function paso(ms) { if (!vivo || !ver) return; if (!caja.isConnected) { vivo = false; io.disconnect(); return; } const dt = Math.min(0.06, Math.max(0, (ms - a) / 1000)); a = ms; t += dt; f(dt, t); pide(); } return () => { vivo = false; io.disconnect(); }; }
+export const grupo = (txt, ...b) => h('div', { clase: 'fila', role: 'group', 'aria-label': txt }, ...b);
+export const boton = (txt, f, at = {}) => h('button', { type: 'button', onclick: f, ...at }, txt);
+export const estado = (txt = '') => h('p', { clase: 'estado', role: 'status' }, txt);
+export const nota = txt => h('p', { clase: 'nota' }, txt);
+export function opciones(txt, L, f, i = 0) { const B = L.map((x, k) => boton(x, () => { B.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); f(k); }, { 'aria-pressed': String(k === i) })); return grupo(txt, ...B); }
+export function deslizador(txt, min, max, v, uni, f) { const s = h('output', {}, v + uni), i = h('input', { type: 'range', min, max, value: v, oninput: () => { s.textContent = i.value + uni; f(+i.value); } }); const l = h('label', { clase: 'desliza' }, h('span', {}, txt), i, s); l.pon = q => { i.value = q; s.textContent = q + uni; }; return l; }

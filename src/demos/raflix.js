@@ -1,0 +1,10 @@
+import { h, lienzo, boton, grupo, estado, nota, bucle, quieto } from './base.js';
+import { pelicula, barra, minuto } from '../dibujos.js';
+export default function (caja) {
+  let t = 7.5, para = quieto(), corte = 0; const DUR = 63, e = estado(para ? 'En pausa.' : 'Los dos veis la misma escena.'), V = ['Tu casa', 'Tu amiga'].map((n, i) => { const l = lienzo(480, 270, 'Película: ' + n), b = boton('', () => cambia(i)); return { ...l, b, f: h('figure', {}, l.c, h('figcaption', {}, h('span', {}, n), b)) }; });
+  const quien = ['Has pausado tú', 'Ha pausado tu amiga']; function cambia(i) { para = !para; e.textContent = para ? `${quien[i]}, y se ha parado en las dos casas.` : `Seguís los dos desde ${minuto(t)}.`; txt(); pinta(); } function txt() { V.forEach(v => { v.b.textContent = para ? 'Play' : 'Pausa'; }); }
+  function salta(s) { t = (t + s + DUR) % DUR; e.textContent = `Los dos habéis saltado a ${minuto(t)}.`; pinta(); }
+  function pinta() { V.forEach(({ g }, i) => { pelicula(g, 480, 270, t); barra(g, 480, 270, t, DUR, para || corte > 0); if (corte > 0) { g.fillStyle = 'rgba(8,8,10,.62)'; g.fillRect(0, 0, 480, 235); g.fillStyle = '#fff'; g.font = '700 21px "Atkinson Hyperlegible", sans-serif'; g.textAlign = 'center'; g.fillText(i ? 'Sin conexión…' : 'Esperando a que cargue alguien…', 240, 122); } }); }
+  caja.append(h('div', { clase: 'duo' }, V.map(v => v.f)), e, grupo('Acciones', boton('Atrás 10 s', () => salta(-10)), boton('Adelante 10 s', () => salta(10)), boton('Que se le corte a tu amiga', () => { if (corte > 0 || para) { if (para) e.textContent = 'Dale antes al play.'; return; } corte = 3; e.textContent = 'Se le ha cortado. La película espera por ella.'; })), nota('Demostración con las dos pantallas en la misma página. En Raflix cada persona está en su casa y el servidor marca el tiempo.')); txt(); pinta();
+  let ac = 0; bucle(caja, dt => { if (corte > 0) { corte -= dt; if (corte <= 0) e.textContent = 'Ya ha vuelto. Seguís juntos, sin perderos nada.'; } else if (!para) t = (t + dt) % DUR; ac += dt; if (ac > 0.05 && (!para || corte > 0)) { ac = 0; pinta(); } });
+}

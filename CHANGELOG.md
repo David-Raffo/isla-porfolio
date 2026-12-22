@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-22
+
+### Added
+
+- A 3D island with twelve projects, each with its own building and something to do in it.
+- An interactive demo and a full explanation for every project.
+- Plain version without 3D, with the same projects and demos.
+- Lights, sunrise ending and nine hiding places.
+- Keyboard and mouse, touch and gamepad controls, and a map to reach any project.
+- Synthesised music and effects.
+- Quality that adapts to the device and support for reduced motion.
+- Docker image, automated playthroughs and demo tests.

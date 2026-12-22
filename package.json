@@ -1,0 +1,32 @@
+{
+  "name": "isla-raffo",
+  "version": "1.0.0",
+  "description": "El portfolio de David Raffo: una isla en 3D donde cada edificio es un proyecto",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "archivo": "node scripts/build.mjs --uno",
+    "portada": "node scripts/portada.mjs",
+    "dev": "npm run build && python3 -m http.server 8080 -d dist",
+    "test": "npm run build && node tests/demos.mjs",
+    "test:recorrido": "node tests/recorrido.mjs",
+    "test:movil": "MODO=movil node tests/recorrido.mjs && MODO=vertical node tests/recorrido.mjs",
+    "test:mando": "MODO=mando node tests/recorrido.mjs",
+    "test:pestana": "node tests/pestana.mjs"
+  },
+  "author": "David Raffo",
+  "license": "MIT",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "chess.js": "1.4.0",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}

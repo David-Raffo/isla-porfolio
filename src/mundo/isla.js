@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { C, M, Obra, rng, charco, texHalo, tope, mezcla, forma } from './util.js';
 import escondites from '../datos/escondites.js';
-import { isolinea, NIVELES, PASO, cota, CAMINOS, SITIOS, PLAZA, LLEGADA, LADO, costa, campo, altura } from './relieve.js';
+import { isolinea, NIVELES, PASO, cota, SITIOS, PLAZA, LLEGADA, LADO, costa, campo, altura } from './relieve.js';
+
+import { trazar } from './caminos.js';
+export { caminos } from './caminos.js';
 
 export const U = { t: { value: 0 }, alba: { value: 0 }, cuadros: { value: 0 }, sol: { value: new THREE.Vector3() }, cielo: { value: new THREE.Color() }, medio: { value: new THREE.Color() }, horizonte: { value: new THREE.Color() }, brillo: { value: new THREE.Color() } };
 const TONOS = ['#edcf9f', '#dfb87f', '#7fb583', '#67a77c', '#77b07a', '#8dbb7b', '#97b777', '#abc07b', '#bdc77f', '#cccc85', '#d6cf8c', '#ded494', '#e6da9f', '#ece2ae'];
@@ -46,23 +49,7 @@ export function terreno() {
 }
 function dentroDe([x, y], P) { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, e] = P[j]; if (b > y !== e > y && x < (c - a) * (y - b) / (e - b) + a) d = !d; } return d; }
 
-const curva = p => new THREE.CatmullRomCurve3(p.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
-let puntosCamino;
-export function cercaCamino(x, z) { puntosCamino ||= CAMINOS.flatMap(p => { const c = curva(p); return c.getSpacedPoints(Math.ceil(c.getLength() / 1.5)); }); let m = 99; for (const p of puntosCamino) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < m * m) m = Math.sqrt(d); } return m; }
-
-export function caminos() {
-  const L = [], r = rng(12), farolas = [];
-  CAMINOS.forEach((p, k) => {
-    const c = curva(p), n = Math.floor(c.getLength() / 0.62), v = new THREE.Vector3(), t = new THREE.Vector3();
-    for (let i = 0; i <= n; i++) { c.getPointAt(i / n, v); c.getTangentAt(i / n, t); if (Math.hypot(v.x - PLAZA[0], v.z - PLAZA[1]) < 8.7) continue; const muelle = v.z > 80 && Math.abs(v.x) < 3; L.push([v.x, muelle ? 1.02 : Math.max(altura(v.x, v.z), altura(v.x + t.z, v.z - t.x) - 0.3, ORO), v.z, Math.atan2(t.x, t.z) + (r() - 0.5) * 0.05, muelle ? 1.35 : 0.94 + r() * 0.12, r()]); }
-    const paso = 13; for (let d = 5 + k % 2 * 4; d < c.getLength() - 2; d += paso) { c.getPointAt(d / c.getLength(), v); c.getTangentAt(d / c.getLength(), t); const s = (d / paso | 0) % 2 ? 1 : -1, x = v.x + t.z * 2 * s, z = v.z - t.x * 2 * s; if (Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 10 && costa(x, z) > 2 && SITIOS.every(s => Math.hypot(x - s.sitio[0], z - s.sitio[1]) > s.radio + 2.5 && Math.hypot(x - s.sitio[0] - Math.sin(s.giro) * (s.radio + 5), z - s.sitio[1] - Math.cos(s.giro) * (s.radio + 5)) > 4.5) && !farolas.some(f => Math.hypot(f[0] - x, f[2] - z) < 7)) farolas.push([x, altura(x, z), z]); }
-  });
-  const g = new Obra().caja(2.5, 0.13, 0.52, '#fff', 0, 0, 0, { r: 0.04 }).hacer().children[0].geometry, m = new THREE.InstancedMesh(g, M.pint, L.length), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), mm = new THREE.Matrix4(), p = new THREE.Vector3(), c = new THREE.Color(), T = ['#d9ab72', '#cf9c62', '#e3bb86', '#c08a55'];
-  L.forEach(([x, y, z, a, w, k], i) => { m.setMatrixAt(i, mm.compose(p.set(x, y - 0.02, z), q.setFromEuler(e.set((k - 0.5) * 0.03, a, (k * 7 % 1 - 0.5) * 0.03)), s.set(w, 1, 1))); m.setColorAt(i, c.set(T[k * 4 | 0])); });
-  m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false;
-  return { tablas: m, farolas };
-}
-const ORO = 0.4;
+export function cercaCamino(x, z) { let m = 9e9; const { tramos, cruces } = trazar(); for (const { L } of tramos) for (let i = 0; i < L.length; i += 6) m = Math.min(m, (L[i].x - x) ** 2 + (L[i].z - z) ** 2); for (const c of cruces) m = Math.min(m, Math.max(0, Math.hypot(c.x - x, c.z - z) - 1.2) ** 2); return Math.sqrt(m); }
 
 export function farolas(L) {
   const G = new THREE.Group(), o = new Obra();

@@ -13,7 +13,7 @@ export default function (k) {
   const hu = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 0.22, 16), new THREE.MeshStandardMaterial({ color: '#e9e3dc', roughness: 1, transparent: true, opacity: 0.75 }), 9), mm = new THREE.Matrix4(); hu.frustumCulled = false; G.add(hu);
   let mimo = 0;
   return {
-    g: G, choques: o.choques, suelos: [{ x: 0, z: 0, w: 5.7, d: 4.7, y: 0.5 }], punto: [1.4, 5.4, 4], vista: [0.2, 0.12, 11], letrero: [-2.2, 7.4, 0.15], luces: [[0, 4, 5, 0xffc070, 30]],
+    g: G, choques: o.choques, suelos: [{ x: 0, z: 0, w: 5.7, d: 4.7, y: 0.5 }], punto: [1.4, 5.4, 4], vista: [0.2, 0.12, 11], letrero: [-4.4, 7.2, 0.2], luces: [[0, 4, 5, 0xffc070, 30]],
     accion: () => 'Conocer a David', abre: true, usar() { }, secreto: { id: 'gato', p: [-4.6, 5.4, 1.9], usar() { mimo = 3; k.sfx('ronroneo'); } },
     tick(dt, t) { mimo = Math.max(0, mimo - dt); gato.scale.y = 1 + Math.sin(t * (mimo ? 7 : 1.7)) * 0.035; cola.rotation.y = Math.sin(t * (mimo ? 6 : 1.2)) * (mimo ? 0.5 : 0.18); for (let i = 0; i < 9; i++) { const q = (t * 0.13 + i / 9) % 1, s = 0.35 + q * 0.95; hu.setMatrixAt(i, mm.makeScale(s * (1 - q ** 5), 1, s * (1 - q ** 5)).setPosition(2.7 + q * q * 2.6 + Math.sin(q * 9 + i) * 0.2, 10.4 + q * 6.2, -1.6 - q * 0.6)); } hu.instanceMatrix.needsUpdate = true; }
   };

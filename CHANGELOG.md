@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-22
+
+### Fixed
+
+- Wooden paths no longer overlap at crossings or float over the terrain steps. They are now continuous walkways with ramps, a solid base and a round platform at each crossing.
+- The pier meets the beach without a gap.
+
 ## [1.0.3] - 2026-12-22
 
 ### Changed

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { materiales, luzMat, cartel, charco, halo, suave, rebote, tope, mezcla, Obra, C, LETRA, TEXTO } from './mundo/util.js';
 import * as Isla from './mundo/isla.js';
 import { crearMotor, TINTES } from './mundo/motor.js';
+import { alturaCamino } from './mundo/caminos.js';
 import { crearPersonaje } from './mundo/personaje.js';
 import { secretos } from './mundo/secretos.js';
 import { altura, costa, SITIOS, LLEGADA, campo } from './mundo/relieve.js';
@@ -37,8 +38,8 @@ export async function crearJuego(lienzo, ui) {
   const brota = (g, d = 0.7) => { if (quieto || prueba) return; g.scale.set(1, 0.001, 1); anima(d, q => { g.scale.y = Math.max(0.001, rebote(q)); g.scale.x = g.scale.z = 0.7 + 0.3 * suave(q * 1.6); sombraN = Math.max(sombraN, 2); }, () => { g.scale.setScalar(1); m.sombra(); }); };
   const pone = g => { scene.add(g); ocultables.push(g); return g; };
   await respira(); const T0 = Isla.terreno(); T0.forEach((g, i) => { pone(g); cubre(g, i); capas.push(g); }); m.sombra(); ui.avance(0.3); await respira();
-  const cam0 = Isla.caminos(), far = Isla.farolas(cam0.farolas), pla = Isla.plaza(); await respira(); pone(cam0.tablas); pone(far); pone(pla.g); [cam0.tablas, far, pla.g].forEach(g => brota(g, 0.9)); suelos.push({ x: pla.suelo.x, z: pla.suelo.z, r: pla.suelo.r, y: pla.suelo.y }, { x: 0, z: 88, w: 1.5, d: 8.2, y: 1.06, g: 0 }); cam0.farolas.forEach(([x, , z]) => choques.push({ x, z, r: 0.2, h: 3, blando: true }));
-  { const o = new Obra(); for (let i = 0; i < 6; i++) for (const s of [-1.55, 1.55]) o.cil(0.14, 0.16, 2.8, i % 2 ? C.coral : C.crema, s, -1.4, 82 + i * 2.7, { n: 10 }); o.cil(0.05, 0.05, 2, C.oro, -1.5, 1, 80.6, { t: 'laton', n: 8 }).bola(0.2, '#ffd890', -1.5, 3.1, 80.6, { t: 'luz', n: 10 }); const l = luzMat(); l.color.setScalar(1.8); pone(o.hacer(l)); }
+  const cam0 = Isla.caminos(), far = Isla.farolas(cam0.farolas), pla = Isla.plaza(); await respira(); pone(cam0.tablas); pone(far); pone(pla.g); [cam0.tablas, far, pla.g].forEach(g => brota(g, 0.9)); suelos.push({ x: pla.suelo.x, z: pla.suelo.z, r: pla.suelo.r, y: pla.suelo.y }, { x: 0, z: 90, w: 1.35, d: 6, y: 1.06, g: 0 }); cam0.farolas.forEach(([x, , z]) => choques.push({ x, z, r: 0.2, h: 3, blando: true }));
+  { const o = new Obra(); for (let i = 0; i < 6; i++) for (const s of [-1.55, 1.55]) o.cil(0.14, 0.16, 2.8, i % 2 ? C.coral : C.crema, s, -1.4, 85.2 + i * 2.1, { n: 10 }); o.cil(0.05, 0.05, 2, C.oro, -1.5, 1, 83.1, { t: 'laton', n: 8 }).bola(0.2, '#ffd890', -1.5, 3.1, 83.1, { t: 'luz', n: 10 }); const l = luzMat(); l.color.setScalar(1.8); pone(o.hacer(l)); }
   ui.avance(0.45); await respira(); const arb = Isla.arboles(tactil && m.q < 2 ? 0.62 : 1); pone(arb.g); brota(arb.g, 1); choques.push(...arb.choques); await respira();
   try { await Promise.race([Promise.all([document.fonts.load(`800 40px ${LETRA}`), document.fonts.load(`400 40px ${TEXTO}`), document.fonts.load(`700 40px ${TEXTO}`)]), new Promise(r => setTimeout(r, 2500))]); } catch { }
 
@@ -63,7 +64,7 @@ export async function crearJuego(lienzo, ui) {
 
   const gui = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 32), new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: 0, depthWrite: false, depthTest: false })); gui.rotation.x = -Math.PI / 2; scene.add(gui); let ir = null, atasco = 0, empuja = null;
 
-  function piso(x, z) { let y = altura(x, z); for (const s of suelos) { if (s.r ? Math.hypot(x - s.x, z - s.z) < s.r : dentroCaja(s, x, z, 0)) y = Math.max(y, s.y); } return y; }
+  function piso(x, z) { let y = Math.max(altura(x, z), alturaCamino(x, z)); for (const s of suelos) { if (s.r ? Math.hypot(x - s.x, z - s.z) < s.r : dentroCaja(s, x, z, 0)) y = Math.max(y, s.y); } return y; }
   function dentroCaja(s, x, z, m2) { const dx = x - s.x, dz = z - s.z, c = Math.cos(s.g || 0), n = Math.sin(s.g || 0); return Math.abs(dx * c - dz * n) < s.w + m2 && Math.abs(dx * n + dz * c) < s.d + m2; }
   const pisable = (x, z) => costa(x, z) > 0.7 || suelos.some(s => !s.r && dentroCaja(s, x, z, -0.15));
   function choca(p, r) { for (const c of choques) { if (p.y > (c.y ?? altura(c.x, c.z)) + c.h) continue; if (c.r) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), q = c.r + r; if (d < q && d > 0.0001) { p.x = c.x + dx / d * q; p.z = c.z + dz / d * q; } } else { const dx = p.x - c.x, dz = p.z - c.z, cs = Math.cos(c.g), sn = Math.sin(c.g), lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, ox = c.w + r - Math.abs(lx), oz = c.d + r - Math.abs(lz); if (ox > 0 && oz > 0) { let nx = lx, nz = lz; if (ox < oz) nx = Math.sign(lx) * (c.w + r); else nz = Math.sign(lz) * (c.d + r); p.x = c.x + nx * cs + nz * sn; p.z = c.z - nx * sn + nz * cs; } } } }

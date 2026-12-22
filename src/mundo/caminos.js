@@ -1,0 +1,40 @@
+import * as THREE from 'three';
+import { C, M, Obra, rng, tope } from './util.js';
+import { CAMINOS, CRUCES, PLAZA, SITIOS, altura, costa } from './relieve.js';
+
+export const ANCHO = 1.25, R_CRUCE = 2.35;
+const PASO = 0.2, PENDIENTE = 0.42, TABLA = 0.6, esMuelle = (x, z) => z > 84.5 && Math.abs(x) < 3, enPlaza = (x, z) => Math.hypot(x - PLAZA[0], z - PLAZA[1]) < 8.62;
+const firme = (x, z, r) => { let y = -1; for (let i = 0; i < 24; i++) for (const q of [0.35, 0.7, 1]) y = Math.max(y, altura(x + Math.cos(i * 0.2618) * r * q, z + Math.sin(i * 0.2618) * r * q)); return y; };
+
+let trazado;
+export function trazar() {
+  if (trazado) return trazado;
+  const cruces = Object.values(CRUCES).map(([x, z]) => ({ x, z, y: firme(x, z, R_CRUCE + 1.7) + 0.17 })), malla = new Map(), tramos = CAMINOS.map(p => {
+    const c = new THREE.CatmullRomCurve3(p.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), n = Math.ceil(c.getLength() / PASO), L = []; c.arcLengthDivisions = 600; c.updateArcLengths();
+    for (let i = 0; i <= n; i++) { const v = c.getPointAt(i / n), t = c.getTangentAt(i / n), cr = cruces.find(q => Math.hypot(q.x - v.x, q.z - v.z) < R_CRUCE), m = esMuelle(v.x, v.z); let r = m ? 0.9 : -1; for (const a of [-1, -0.5, 0, 0.5, 1]) for (const b of [-0.3, 0, 0.3]) r = Math.max(r, altura(v.x + t.z * ANCHO * a + t.x * b, v.z - t.x * ANCHO * a + t.z * b)); L.push({ x: v.x, z: v.z, tx: t.x, tz: t.z, r: cr ? cr.y : r + 0.17, fijo: cr, muelle: m, plaza: enPlaza(v.x, v.z) }); }
+    const ds = c.getLength() / n, baja = PENDIENTE * ds; let h = L.map((q, i) => { if (q.fijo) return q.r; let r = q.r; for (let j = -4; j <= 4; j++) if (L[i + j]) r = Math.max(r, L[i + j].r); return r; }); for (let i = 1; i <= n; i++) h[i] = Math.max(h[i], h[i - 1] - baja); for (let i = n - 1; i >= 0; i--) h[i] = Math.max(h[i], h[i + 1] - baja);
+    h = h.map((_, i) => { let a = 0; for (let j = -4; j <= 4; j++) a += h[Math.min(n, Math.max(0, i + j))]; return a / 9; });
+    L.forEach((q, i) => { q.y = h[i]; q.s = i * ds; const k = Math.floor(q.x / 2) + ',' + Math.floor(q.z / 2); if (!q.plaza) (malla.get(k) || malla.set(k, []).get(k)).push(q); }); return { L, ds, largo: n * ds };
+  });
+  return trazado = { cruces, tramos, malla };
+}
+export function alturaCamino(x, z) { const { cruces, malla } = trazar(); for (const c of cruces) if (Math.hypot(x - c.x, z - c.z) < R_CRUCE) return c.y + 0.12; let m = (ANCHO + 0.08) ** 2, y = -9; const a = Math.floor(x / 2), b = Math.floor(z / 2); for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (const q of malla.get(i + ',' + j) || []) { const d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < m) { m = d; y = q.y; } } return y; }
+
+export function tablas() {
+  const { cruces, tramos } = trazar(), r = rng(12), P = [], esq = q => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [q.x + q.tz * a * q.w / 2 + q.tx * b * 0.26, q.z - q.tx * a * q.w / 2 + q.tz * b * 0.26]);
+  const pisa = (A, B) => { for (const Q of [A, B]) for (let i = 0; i < 2; i++) { const nx = Q[i + 1][1] - Q[i][1], nz = Q[i][0] - Q[i + 1][0], l = Math.hypot(nx, nz), pr = V => { const s = V.map(([x, z]) => (x * nx + z * nz) / l); return [Math.min(...s), Math.max(...s)]; }, [a, b] = pr(A), [c, d] = pr(B); if (b < c + 0.02 || d < a + 0.02) return false; } return true; };
+  tramos.forEach(({ L, ds, largo }, k) => { const n = Math.floor(largo / TABLA); for (let i = 0; i <= n; i++) { const f = Math.min(L.length - 1.001, i * largo / n / ds), j = Math.floor(f), A = L[j], Z = L[j + 1], g = f - j, me = k => A[k] + (Z[k] - A[k]) * g, q = { ...A, x: me('x'), z: me('z'), y: me('y'), tx: me('tx'), tz: me('tz') }; if (q.plaza || cruces.some(c => Math.hypot(q.x - c.x, q.z - c.z) < R_CRUCE - 0.42)) continue; const a = L[Math.max(0, j - 1)], b = L[Math.min(L.length - 1, j + 2)], t = { ...q, k, w: ANCHO * 2 * (0.97 + r() * 0.05), incl: Math.atan2(b.y - a.y, (b.s - a.s) || 1), c: r() }; t.e = esq(t); if (P.some(o => o.k !== k && Math.hypot(o.x - t.x, o.z - t.z) < 3 && pisa(o.e, t.e))) continue; P.push(t); } });
+  return P;
+}
+
+export function caminos() {
+  const { cruces, tramos } = trazar(), P = tablas(), G = new THREE.Group(), farolas = [], u = new THREE.Vector3();
+  const g = new Obra().caja(1, 0.12, 0.53, '#fff', 0, -0.12, 0, { r: 0.03 }).hacer().children[0].geometry, m = new THREE.InstancedMesh(g, M.pint, P.length), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), s = new THREE.Vector3(), mm = new THREE.Matrix4(), p = new THREE.Vector3(), c = new THREE.Color(), T = ['#d9ab72', '#cf9c62', '#e3bb86', '#c08a55'];
+  P.forEach((t, i) => { m.setMatrixAt(i, mm.compose(p.set(t.x, t.y, t.z), q.setFromEuler(e.set(-t.incl, Math.atan2(t.tx, t.tz), 0)), s.set(t.w, 1, 1 / Math.cos(t.incl)))); m.setColorAt(i, c.set(T[t.c * 4 | 0])); }); m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false; G.add(m);
+  const B = { canto: [[], [], [], []], pint: [[], [], [], []] }, cara = (tipo, V, n, col) => { const [A, N, U, K] = B[tipo]; u.set(V[1][0] - V[0][0], V[1][1] - V[0][1], V[1][2] - V[0][2]).cross(p.set(V[2][0] - V[0][0], V[2][1] - V[0][1], V[2][2] - V[0][2])); const O = u.dot(p.set(...n)) > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; c.set(col); for (const i of O) { const v = V[i]; A.push(...v); N.push(...n); U.push((v[0] + v[2]) * 0.4, tipo === 'canto' ? v[1] * 1.1 : v[2] * 0.4); K.push(c.r, c.g, c.b); } };
+  const w = ANCHO - 0.09; for (const { L } of tramos) { let ant = null; for (const v of L) { const vale = !v.muelle && !v.plaza && costa(v.x, v.z) > 0; if (!vale) { ant = null; continue; } const lado = a => { const x = v.x + v.tz * w * a, z = v.z - v.tx * w * a; return { x, z, s: v.y - 0.1, b: Math.min(altura(x, z), altura(x + v.tz * 0.25 * a, z - v.tx * 0.25 * a), v.y - 0.12) - 0.12, n: [v.tz * a, 0, -v.tx * a] }; }, I = lado(-1), D = lado(1); if (!ant) cara('canto', [[I.x, I.b, I.z], [D.x, D.b, D.z], [D.x, D.s, D.z], [I.x, I.s, I.z]], [-v.tx, 0, -v.tz], '#ffffff'); else { for (const [a, b] of [[ant.I, I], [ant.D, D]]) cara('canto', [[a.x, a.b, a.z], [b.x, b.b, b.z], [b.x, b.s, b.z], [a.x, a.s, a.z]], b.n, '#ffffff'); cara('pint', [[ant.I.x, ant.I.s, ant.I.z], [I.x, I.s, I.z], [D.x, D.s, D.z], [ant.D.x, ant.D.s, ant.D.z]], [0, 1, 0], '#6d452b'); } ant = { I, D, v }; } if (ant) cara('canto', [[ant.I.x, ant.I.b, ant.I.z], [ant.D.x, ant.D.b, ant.D.z], [ant.D.x, ant.D.s, ant.D.z], [ant.I.x, ant.I.s, ant.I.z]], [ant.v.tx, 0, ant.v.tz], '#ffffff'); }
+  for (const k in B) { const f = new THREE.BufferGeometry(); ['position', 'normal', 'uv', 'color'].forEach((a, i) => f.setAttribute(a, new THREE.Float32BufferAttribute(B[k][i], i === 2 ? 2 : 3))); const b = new THREE.Mesh(f, M[k]); b.receiveShadow = true; b.castShadow = k === 'canto'; G.add(b); }
+  const o = new Obra(); for (const { x, z, y } of cruces) { let b = 9; for (let i = 0; i < 16; i++) b = Math.min(b, altura(x + Math.cos(i * 0.3927) * (R_CRUCE + 0.1), z + Math.sin(i * 0.3927) * (R_CRUCE + 0.1))); b = Math.min(b, y - 0.1) - 0.1; o.en(x, 0, z).disco(R_CRUCE, y + 0.06 - b, C.madera, 0, b, 0, { n: 48 }).disco(R_CRUCE - 0.28, 0.03, C.petrol, 0, y + 0.06, 0, { n: 48 }).disco(R_CRUCE - 0.42, 0.03, '#dcb27c', 0, y + 0.09, 0, { n: 48 }).disco(0.62, 0.03, C.petrol, 0, y + 0.12, 0, { n: 32 }).disco(0.5, 0.03, C.ambar, 0, y + 0.15, 0, { n: 32 }); } G.add(o.en().hacer());
+  tramos.forEach(({ L, ds, largo }, k) => { for (let d = 6 + k % 2 * 3, n = 0; d < largo - 2; d += 12.5, n++) { const v = L[Math.round(d / ds)], a = n % 2 ? 2.05 : -2.05, x = v.x + v.tz * a, z = v.z - v.tx * a; if (Math.hypot(x - PLAZA[0], z - PLAZA[1]) > 10 && costa(x, z) > 2 && cruces.every(c => Math.hypot(x - c.x, z - c.z) > R_CRUCE + 0.9) && SITIOS.every(s => Math.hypot(x - s.sitio[0], z - s.sitio[1]) > s.radio + 2.5 && Math.hypot(x - s.sitio[0] - Math.sin(s.giro) * (s.radio + 5), z - s.sitio[1] - Math.cos(s.giro) * (s.radio + 5)) > 4.5) && alturaCamino(x, z) < -5 && !farolas.some(f => Math.hypot(f[0] - x, f[2] - z) < 7)) farolas.push([x, altura(x, z), z]); } });
+  return { tablas: G, farolas };
+}

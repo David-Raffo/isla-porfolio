@@ -131,6 +131,7 @@ npm run test:mando
 npm run test:pestana
 npm run test:calidad
 npm run test:escondites
+npm run test:caminos
 ```
 
 ## Project structure

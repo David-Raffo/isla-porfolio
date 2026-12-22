@@ -1,0 +1,4 @@
+import { servidor, navegador, vigila, lista } from './navegador.mjs';
+const s = await servidor(), b = await navegador(), p = await b.newPage({ viewport: { width: 400, height: 260 } }), E = []; vigila(p, E); await p.goto(s.url + '?prueba&3d'); await lista(p);
+const r = await p.evaluate(() => { const m = window.__isla.J.m, max = m.q, o = []; m.fijo = false; const va = (fps, s) => { for (let i = 0; i < fps * s; i++) m.ritmo(1 / fps); }; va(8, 3); o.push(['tirones al cargar', m.q === max && m.escala === 1]); va(60, 4); va(18, 14); o.push(['baja si va lento', m.q < max || m.escala < 1]); va(120, 90); o.push(['se recupera al ir fluido', m.escala === 1 && m.q === max]); m.auto = false; m.calidad(0); va(120, 60); o.push(['respeta la elección manual', m.q === 0]); return o; });
+r.forEach(([t, ok]) => console.log(ok ? '✓' : '✗', t)); E.forEach(e => console.log('✗', e)); await b.close(); s.cierra(); process.exit(r.every(x => x[1]) && !E.length ? 0 : 1);

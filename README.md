@@ -129,6 +129,7 @@ npm run test:recorrido
 npm run test:movil
 npm run test:mando
 npm run test:pestana
+npm run test:calidad
 ```
 
 ## Project structure

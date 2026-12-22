@@ -40,7 +40,13 @@ export function crearMotor(lienzo, tactil, quieto) {
   };
   m.calidad = q => { m.q = tope(q, 0, 2); m.escala = 1; m.medir(); m.tinta(m.tinte, true); };
   let mez = 0; m.tinta = (i, ya) => { m.tinte = i; if (final && comp) { final.uniforms.tinte.value = i || final.uniforms.tinte.value; if (ya) mez = i ? 1 : 0; } lienzo.style.filter = comp ? '' : CSS[i]; };
-  let n = 0, ac = 0, bien = 0; m.ritmo = dt => { if (!m.auto || m.fijo || dt > 0.4) return; n++; ac += dt; if (ac < 1.4) return; const f = n / ac; n = ac = 0; if (f < 40) { bien = 0; if (m.escala > 0.72) m.escala -= 0.14; else if (m.q > 0) { m.q--; m.escala = 0.9; } else if (m.escala > 0.5) m.escala -= 0.1; else return; m.medir(); m.tinta(m.tinte, true); } else if (f > 57 && m.escala < 1 && ++bien > 8) { bien = 0; m.escala = Math.min(1, m.escala + 0.1); m.medir(); m.tinta(m.tinte, true); } };
+  let n = 0, ac = 0, bien = 0, mal = 0, pausa = 4, techo = m.q, subidas = 0; const aplica = () => { bien = mal = n = ac = 0; pausa = 1.6; m.medir(); m.tinta(m.tinte, true); };
+  m.ritmo = dt => {
+    if (!m.auto || m.fijo) return; if (pausa > 0) { pausa -= Math.min(dt, 0.1); return; } if (dt > 0.25) return; n++; ac += dt; if (ac < 1.2) return; const f = n / ac; n = ac = 0;
+    if (f < 40) { bien = 0; if (++mal < 2) return; if (m.escala > 0.72) m.escala -= 0.14; else if (m.q > 0) { if (subidas) techo = m.q - 1; m.q--; m.escala = 0.86; } else if (m.escala > 0.5) m.escala -= 0.1; else { mal = 0; return; } aplica(); }
+    else if (f > 55) { mal = 0; if (++bien < 3 || subidas > 7) return; if (m.escala < 1) m.escala = Math.min(1, m.escala + 0.14); else if (m.q < techo) { m.q++; m.escala = 0.86; } else return; subidas++; aplica(); }
+    else bien = mal = 0;
+  };
   m.pinta = (dt, t) => { r.info.reset(); const k = m.tinte ? 1 : 0; mez += (k - mez) * Math.min(1, dt * 5); if (comp) { final.uniforms.mez.value = mez; final.uniforms.t.value = quieto ? 0 : t; comp.render(dt); } else r.render(scene, cam); };
   addEventListener('resize', m.medir); m.alba(0); m.medir(); return m;
 }

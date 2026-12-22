@@ -1,0 +1,9 @@
+import { servidor, navegador, vigila, anda, foto, lista } from './navegador.mjs';
+const s = await servidor(), b = await navegador(), p = await b.newPage({ viewport: { width: 1000, height: 620 } }), E = []; vigila(p, E); await p.goto(s.url + '?prueba&3d'); await lista(p); await p.click('#entra'); await anda(p, 3); await p.waitForTimeout(900);
+const L = await p.evaluate(() => window.__isla.J.SEC.map(s => ({ id: s.id, p: s.p }))); let mal = 0;
+for (const q of L) {
+  await p.evaluate(() => { const { J } = window.__isla; J.J.p.set(0, 1.06, 89); J.J.v = 0; }); await p.keyboard.down('KeyW');
+  const r = await p.evaluate(([x, z, id]) => { const { J } = window.__isla; const dt = 1 / 30; let t = 0; for (const [a, c] of [[0, 62], [0, 40], ...(id === 'botella' ? [] : id === 'servidor' ? [[22, 50]] : z < 0 ? [[0, 22], [Math.sign(x) * 14, 8]] : []), [x, z]]) { let desv = 0, lado = 1, t1 = 0; while (t1 < 40) { const dx = a - J.J.p.x, dz = c - J.J.p.z; if (J.H.vivo() && a === x && c === z && [...document.querySelectorAll('#accion .uno span')].some(e => e.textContent === J.SEC.find(s => s.id === id).texto)) return { t }; if (a !== x && Math.hypot(dx, dz) < 2) break; const u = J.J.p.x, v = J.J.p.z; J.K.yaw = Math.atan2(-dx, -dz) + (desv > 0 ? lado * 1.1 : 0); J.K.mano = 0; J.paso(dt); t += dt; t1 += dt; desv -= dt; if (Math.hypot(J.J.p.x - u, J.J.p.z - v) < 0.05 && t1 > 0.6 && desv < -0.15) { desv = 0.8; lado = -lado; } } } return { d: Math.hypot(x - J.J.p.x, z - J.J.p.z) }; }, [...q.p, q.id]);
+  await p.keyboard.up('KeyW'); const ok = r.t !== undefined; if (!ok) mal++; console.log(ok ? '✓' : '✗', q.id, ok ? `se llega andando en ${Math.round(r.t)} s` : `no se alcanza, se queda a ${r.d.toFixed(1)}`); if (process.env.FOTOS) await foto(p, `${process.env.FOTOS}/ruta-${q.id}.jpg`, 2);
+}
+E.forEach(e => console.log('✗', e)); await b.close(); s.cierra(); process.exit(mal || E.length ? 1 : 0);

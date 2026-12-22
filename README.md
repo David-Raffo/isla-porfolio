@@ -130,6 +130,7 @@ npm run test:movil
 npm run test:mando
 npm run test:pestana
 npm run test:calidad
+npm run test:escondites
 ```
 
 ## Project structure

@@ -26,6 +26,7 @@ ${p.codigo ? `<p class="acciones"><a class="btn codigo" href="${p.codigo}" targe
 </div>
 ${p.capturas.length ? `<section class="capturas"><h4>Así se ve</h4><div>${p.capturas.map(([f, t]) => `<figure><button type="button" data-grande="capturas/${f}.webp" aria-label="Ampliar: ${x(t)}"><img src="capturas/${f}-p.webp" width="${medidas[f][0]}" height="${medidas[f][1]}" alt="${x(t)}" loading="lazy" decoding="async"></button><figcaption>${x(t)}</figcaption></figure>`).join('')}</div></section>` : ''}
 </div></article>`;
+const JUEGO = 'https://wrench-games.itch.io/wrench-towers';
 const contacto = () => `<ul class="contacto">${yo.contacto.map(c => `<li><a class="btn" href="${c.url}"${c.url.startsWith('http') ? ' target="_blank" rel="noopener me"' : ''}><span>${c.nombre}</span>${x(c.texto)}</a></li>`).join('')}</ul>`;
 
 export function pagina({ url, css, js, cabeza = '', uno = false }) {
@@ -69,6 +70,7 @@ ${cabeza}
 <div id="palanca" aria-hidden="true"><i></i></div>
 </div>
 <div id="telon" aria-hidden="true"></div>
+<div id="peli" hidden><button type="button" id="saltar">Saltar</button></div>
 </div>
 <main id="simple">
 <header class="cabecera"><div class="dentro">
@@ -85,6 +87,13 @@ ${proyectos.map(ficha).join('\n')}
 <section id="ficha" class="panel" role="dialog" aria-labelledby="ft" hidden><header><div><h2 id="ft" tabindex="-1"></h2><p class="frase"></p></div><button type="button" class="cerrar" aria-label="Cerrar">${I.cerrar}</button></header><div class="rollo"></div><footer><button type="button" data-ant></button><button type="button" data-sig></button></footer></section>
 <section id="mapa" class="panel" role="dialog" aria-labelledby="mt" hidden><header><h2 id="mt" tabindex="-1">Mapa de la isla</h2><button type="button" class="cerrar" aria-label="Cerrar">${I.cerrar}</button></header><div class="rollo"><div class="plano" id="plano"></div><div class="lado"><p class="cuenta" id="cuenta"></p><ul id="lista"></ul><div class="ajustes" id="ajustes"></div></div></div></section>
 <section id="carta" class="panel" role="dialog" aria-labelledby="ct" hidden><header><h2 id="ct" tabindex="-1"></h2><button type="button" class="cerrar" aria-label="Cerrar">${I.cerrar}</button></header><div class="rollo"></div></section>
+<section id="epilogo" class="panel" role="dialog" aria-labelledby="et" hidden><div class="rollo"><div class="sesion">
+<h2 id="et" tabindex="-1"><img data-f="final/logo.webp" width="892" height="118" alt="Wrench Towers"></h2>
+<a class="partida" href="${JUEGO}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img data-f="final/partida.webp" width="800" height="450" alt=""></a>
+<p class="logro">Doce luces y nueve escondites. Has encontrado todo lo que hay en la isla, y te queda un último secreto: también hago videojuegos.</p>
+<p>Wrench Towers es mi tower defense en pixel art. Aquí no compras torres nuevas: mejoras y mueves las que ya tienes para frenar cada oleada. Está en beta y se juega en el navegador.</p>
+<div class="fila"><a class="btn fuerte" data-primero href="${JUEGO}" target="_blank" rel="noopener">Jugar a Wrench Towers</a><button type="button" class="btn" id="seguir">Volver a la isla</button></div>
+</div></div></section>
 <dialog id="visor" aria-label="Captura ampliada"><button type="button" class="cerrar" aria-label="Cerrar">${I.cerrar}</button><img alt=""><p></p></dialog>
 ${js}
 </body>

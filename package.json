@@ -1,6 +1,6 @@
 {
   "name": "isla-raffo",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "El portfolio de David Raffo: una isla en 3D donde cada edificio es un proyecto",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -14,7 +14,8 @@
     "test:pestana": "node tests/pestana.mjs",
     "test:calidad": "node tests/calidad.mjs",
     "test:escondites": "node tests/escondites.mjs",
-    "test:caminos": "node tests/caminos.mjs"
+    "test:caminos": "node tests/caminos.mjs",
+    "test:final": "node tests/final.mjs"
   },
   "author": "David Raffo",
   "license": "MIT",

@@ -25,9 +25,9 @@ export function crearMotor(lienzo, tactil, quieto) {
   scene.fog = new THREE.Fog('#f0a080', 110, 620); scene.add(hemi, dir, dir.target);
   const domo = cielo(); scene.add(domo); let gpu = ''; try { const e = r.getContext().getExtension('WEBGL_debug_renderer_info'); gpu = e ? r.getContext().getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch { }
   const blando = /swiftshader|llvmpipe|basic render|software/i.test(gpu), flojo = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  const m = { r, scene, cam, hemi, dir, domo, blando, q: blando ? 0 : tactil ? (flojo ? 0 : 1) : flojo ? 1 : 2, escala: 1, auto: true, tinte: 0, fijo: false };
+  const m = { r, scene, cam, hemi, dir, domo, blando, q: blando ? 0 : tactil ? (flojo ? 0 : 1) : flojo ? 1 : 2, escala: 1, auto: true, tinte: 0, fijo: false, nitido: false };
   s.mapSize.setScalar(tactil || flojo || blando ? 2048 : 4096);
-  let comp, bloom, final, envT; const pmrem = new THREE.PMREMGenerator(r);
+  let comp, bloom, final, envT; m.enfoca = v => { m.nitido = v; if (final) final.uniforms.desen.value = m.q === 2 && !v ? 1 : 0; }; const pmrem = new THREE.PMREMGenerator(r);
   m.entorno = () => { const e = new THREE.Scene(); e.add(domo); const t = pmrem.fromScene(e, 0, 0.1, 1500); scene.add(domo); envT?.dispose(); envT = t; scene.environment = t.texture; };
   m.alba = k => { ambiente(k, hemi, dir, scene.fog); };
   m.sombra = () => { r.shadowMap.needsUpdate = true; };
@@ -36,7 +36,7 @@ export function crearMotor(lienzo, tactil, quieto) {
     comp?.passes.forEach(p => p.dispose?.()); comp?.dispose(); comp = null; if (!m.q) return;
     comp = new EffectComposer(r, new THREE.WebGLRenderTarget(Math.max(2, w * pr | 0), Math.max(2, h * pr | 0), { type: THREE.HalfFloatType, samples: m.q === 2 ? 4 : 2 })); comp.setPixelRatio(pr); comp.setSize(w, h); comp.addPass(new RenderPass(scene, cam));
     bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.42, 0.6, 0.98); const ss = bloom.setSize.bind(bloom); bloom.setSize = (a, b) => ss(a / 2, b / 2); bloom.setSize(w * pr, h * pr); comp.addPass(bloom); comp.addPass(new OutputPass());
-    final = new ShaderPass(Final); final.uniforms.px.value.set(1 / (w * pr) * pr, 1 / (h * pr) * pr); final.uniforms.desen.value = m.q === 2 ? 1 : 0; comp.addPass(final);
+    final = new ShaderPass(Final); final.uniforms.px.value.set(1 / (w * pr) * pr, 1 / (h * pr) * pr); m.enfoca(m.nitido); comp.addPass(final);
   };
   m.calidad = q => { m.q = tope(q, 0, 2); m.escala = 1; m.medir(); m.tinta(m.tinte, true); };
   let mez = 0; m.tinta = (i, ya) => { m.tinte = i; if (final && comp) { final.uniforms.tinte.value = i || final.uniforms.tinte.value; if (ya) mez = i ? 1 : 0; } lienzo.style.filter = comp ? '' : CSS[i]; };

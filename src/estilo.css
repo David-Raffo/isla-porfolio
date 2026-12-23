@@ -119,6 +119,30 @@ kbd{font:700 .92rem/1 var(--texto);min-width:1.75rem;padding:.38rem .42rem;borde
 .ajustes dd{color:var(--tinta2)}
 #carta{left:50%;top:50%;translate:-50% -50%;width:min(31rem,92vw);max-height:90vh;border-radius:14px;border-top:12px solid var(--coral)}
 #carta p{margin-bottom:1rem;font-size:1.1rem}
+#peli{position:absolute;inset:0;pointer-events:none}
+#peli::before,#peli::after{content:"";position:absolute;left:0;right:0;height:8vh;background:#05070d;animation:franja .9s both}
+#peli::before{top:0;transform-origin:0 0}
+#peli::after{bottom:0;transform-origin:0 100%}
+#peli.sala::before,#peli.sala::after{animation:retira .8s both}
+#peli.sala #saltar{opacity:0;pointer-events:none}
+@keyframes retira{to{transform:scaleY(0)}}
+@keyframes franja{from{transform:scaleY(0)}}
+#saltar{position:absolute;z-index:1;right:max(1.2rem,env(safe-area-inset-right));bottom:calc(8vh + 1rem);pointer-events:auto;min-height:2.9rem;padding:.4rem 1.2rem;border-radius:9px;background:rgba(5,7,13,.6);color:#fff6e4;font-weight:700;transition:opacity .4s}
+#saltar:hover{background:rgba(5,7,13,.9)}
+#epilogo{inset:0;background:radial-gradient(circle at 50% 30%,#46178a,#250452 55%,#12022b);color:#f3ecff;animation:llega .7s}
+@keyframes llega{from{opacity:0}}
+#epilogo .rollo{display:grid;padding:clamp(1rem,4vh,3rem) 1.4rem}
+.sesion{margin:auto;width:min(46rem,100%);display:grid;gap:1.1rem;justify-items:center;text-align:center}
+#epilogo h2{line-height:0;width:min(38rem,100%)}
+#epilogo img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.partida{display:block;width:min(100%,71vh,38rem);border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #0d0220,0 0 0 7px #8a62d6,0 18px 50px rgba(6,0,20,.6)}
+.logro{font-weight:700;font-size:1.15rem;text-wrap:balance}
+.sesion p{max-width:40rem;text-wrap:balance}
+#epilogo .fila{justify-content:center;margin-top:.3rem}
+#epilogo .btn{border-color:#b79bea}
+#epilogo .fuerte{background:#ffd978;border-color:#ffd978;color:#1b0638}
+@media(max-height:760px){.partida{width:min(100%,62vh)}}
+@media(max-height:480px) and (orientation:landscape){.sesion{grid-template-columns:auto 1fr;text-align:left;justify-items:start;gap:.6rem 1.4rem;width:min(56rem,100%)}#epilogo h2{grid-column:1/-1;width:min(20rem,60%)}.partida{grid-row:2/5;width:42vw;align-self:start}#epilogo .fila{justify-content:start;flex-wrap:nowrap}#epilogo .btn{padding:.4rem .9rem;font-size:.95rem;white-space:nowrap}.sesion p{font-size:.95rem;text-wrap:pretty}}
 #visor{margin:auto;border:0;padding:0;background:none;max-width:96vw;max-height:96vh;color:#fff}
 #visor::backdrop{background:rgba(8,20,28,.88)}
 #visor img{display:block;max-width:94vw;max-height:84vh;width:auto;height:auto;border-radius:8px}

@@ -130,6 +130,7 @@ npm run test:pestana
 npm run test:calidad
 npm run test:escondites
 npm run test:caminos
+npm run test:final
 ```
 
 ## Estructura del proyecto

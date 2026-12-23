@@ -24,10 +24,15 @@ function ambiente() {
   const grillo = () => { if (ac.state === 'running' && !dia) { const t = ac.currentTime, f0 = 3900 + Math.random() * 500, v = 0.004 + Math.random() * 0.005; for (let i = 0; i < 3 + Math.random() * 3; i++) tono(f0, t + i * 0.075, 0.05, v, 'sine', 0.3, 0.012); } setTimeout(grillo, 700 + Math.random() * 2600); }; grillo();
 }
 let dia = false; export const amanece = v => { dia = v; };
-export function costa(v) { if (ac && mar) mar.gain.setTargetAtTime(0.05 + v * 0.17, ac.currentTime, 0.7); }
+let callada = 0, sala = null, pista = null;
+export function calla(n) { callada = n; if (!ac) return; const v = n === 2 ? 0 : 1, t = ac.currentTime; seco.gain.setTargetAtTime(v, t, 0.18); eco.gain.setTargetAtTime(v * 0.42, t, 0.18); if (n === 2) mar.gain.setTargetAtTime(0, t, 0.18); }
+export async function prepara(u) { try { if (ac) pista ||= await ac.decodeAudioData(await (await fetch(u)).arrayBuffer()); } catch { } }
+export function proyecta(d = 0) { corta(); if (!ac || !pista) return; sala = ac.createBufferSource(); sala.buffer = pista; sala.connect(master); sala.start(0, d); }
+export function corta() { try { sala?.stop(); } catch { } sala = null; }
+export function costa(v) { if (ac && mar && callada < 2) mar.gain.setTargetAtTime(0.05 + v * 0.17, ac.currentTime, 0.7); }
 
 const AC = [[53, 60, 64, 69, 72], [50, 57, 60, 65, 69], [46, 58, 62, 65, 70], [48, 55, 60, 64, 67], [53, 57, 60, 65, 72], [43, 58, 62, 65, 67]]; let ia = 0;
-function toca() { const paso = () => { if (ac.state === 'running') { const t = ac.currentTime + 0.1, c = AC[ia++ % AC.length]; caja(c[0], t, 0.04); const n = 3 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) caja(c[1 + (Math.random() * 4 | 0)] + (Math.random() > 0.55 ? 12 : 0), t + 0.6 + i * (0.6 + (Math.random() > 0.5 ? 0.3 : 0)), 0.022 + Math.random() * 0.018); } musica = setTimeout(paso, 5400); }; musica = setTimeout(paso, 900); }
+function toca() { const paso = () => { if (ac.state === 'running' && !callada) { const t = ac.currentTime + 0.1, c = AC[ia++ % AC.length]; caja(c[0], t, 0.04); const n = 3 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) caja(c[1 + (Math.random() * 4 | 0)] + (Math.random() > 0.55 ? 12 : 0), t + 0.6 + i * (0.6 + (Math.random() > 0.5 ? 0.3 : 0)), 0.022 + Math.random() * 0.018); } musica = setTimeout(paso, 5400); }; musica = setTimeout(paso, 900); }
 
 const F = {
   tic: t => { golpe(t, 0.025, 0.12, 3400, 3); },
@@ -60,6 +65,7 @@ const F = {
   no: t => { tono(150, t, 0.25, 0.09, 'triangle', 0.2); tono(141, t, 0.25, 0.07, 'triangle', 0.2); },
   secreto: t => { [69, 73, 76, 81, 80, 85].forEach((m, i) => caja(m, t + i * 0.13, 0.06)); },
   ballena: t => { const o = tono(190, t, 2.2, 0.09, 'sine', 1, 0.4); o.frequency.linearRampToValueAtTime(320, t + 0.9); o.frequency.linearRampToValueAtTime(140, t + 2.1); golpe(t + 2.4, 1.6, 0.35, 600, 0.6, 'bandpass', 0.6); },
+  vuelo: t => { const S = [[38, 57, 62, 65], [34, 58, 62, 65], [41, 60, 65, 69], [36, 60, 64, 67], [38, 62, 65, 69], [43, 62, 67, 70], [45, 64, 69, 73]]; S.forEach((c, i) => { const s = t + i * 2.1, v = 0.03 + i * 0.006; for (const [m, w] of [[c[0], 0.05], [c[0] + 12, 0.022], [c[1], 0.012]]) tono(nota(m), s, 2.7, w * (0.5 + i * 0.11), 'triangle', 0.8, 0.5); for (let k = 0; k < 7; k++) caja(c[1 + k % 3] + (k > 2 ? 12 : 0) + (i > 3 && k > 4 ? 12 : 0), s + k * 0.3, v); if (i > 2) golpe(s, 0.5, 0.05 + i * 0.03, 90, 0.9, 'lowpass', 0.5); }); },
   amanecer: t => { const S = [[41, 60, 65, 69], [43, 62, 67, 71], [45, 64, 69, 72], [46, 62, 65, 70], [48, 64, 67, 72], [53, 65, 69, 77]]; S.forEach((c, i) => { const s = t + i * 2.4; caja(c[0], s, 0.1); for (let k = 0; k < 6; k++) caja(c[1 + k % 3] + (k > 2 ? 12 : 0), s + k * 0.4, 0.055); }); }
 };
 export function sfx(n) { if (!ac || !activo || ac.state !== 'running') return; F[n]?.(ac.currentTime + 0.005); }

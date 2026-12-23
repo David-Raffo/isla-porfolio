@@ -5,8 +5,9 @@ import { pagina } from './plantilla.mjs';
 const uno = process.argv.includes('--uno'), url = (process.env.SITE_URL || 'http://localhost:8080').replace(/\/*$/, '/');
 const css = esbuild.transformSync(readFileSync('src/estilo.css', 'utf8'), { loader: 'css', minify: true }).code.trim();
 if (uno) {
-  const r = await esbuild.build({ entryPoints: ['src/entrada.js'], bundle: true, format: 'iife', minify: true, target: 'es2022', write: false, legalComments: 'none' }), T = { webp: 'image/webp', woff2: 'font/woff2' }, b64 = f => `data:${T[f.split('.').pop()]};base64,${readFileSync('public/' + f).toString('base64')}`;
+  const r = await esbuild.build({ entryPoints: ['src/entrada.js'], bundle: true, format: 'iife', minify: true, target: 'es2022', write: false, legalComments: 'none' }), T = { webp: 'image/webp', webm: 'video/webm', mp4: 'video/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2' }, b64 = f => `data:${T[f.split('.').pop()]};base64,${readFileSync('public/' + f).toString('base64')}`;
   const G = Object.fromEntries(readdirSync('public/capturas').filter(f => !f.endsWith('-p.webp')).map(f => ['capturas/' + f, b64('capturas/' + f)]));
+  for (const f of readdirSync('public/final')) G['final/' + f] = b64('final/' + f);
   let h = pagina({ url, css: css.replace(/fuentes\/[\w-]+\.woff2/g, b64), js: '', uno: true }); h = h.replace(/src="((?:capturas\/)?[\w-]+\.webp)"/g, (_, f) => `src="${b64(f)}"`);
   h = h.replace('</body>', () => `<script>window.__datos=${JSON.stringify(G)}</script>\n<script>${r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')}</script>\n</body>`); mkdirSync('entrega', { recursive: true }); writeFileSync('entrega/isla-david-raffo.html', h); console.log('entrega/isla-david-raffo.html', (h.length / 1e6).toFixed(2), 'MB');
 } else {

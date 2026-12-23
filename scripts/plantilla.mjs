@@ -54,7 +54,7 @@ ${cabeza}
 <body>
 <a class="salta" href="#proyectos" data-simple>Ir a la versión sin 3D</a>
 <div id="escena" hidden>
-<canvas id="mundo" aria-hidden="true"></canvas>
+<canvas id="mundo" role="img" aria-label="Isla en 3D con un edificio por proyecto"></canvas>
 <div id="portada"><div class="pp">
 <p class="titulo" role="heading" aria-level="1">${yo.nombre}</p>
 <p class="oficio">${yo.oficio}</p>

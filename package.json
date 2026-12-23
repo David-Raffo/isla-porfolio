@@ -1,6 +1,6 @@
 {
   "name": "isla-raffo",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "El portfolio de David Raffo: una isla en 3D donde cada edificio es un proyecto",
   "scripts": {
     "build": "node scripts/build.mjs",

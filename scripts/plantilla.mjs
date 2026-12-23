@@ -70,6 +70,7 @@ ${cabeza}
 <div id="palanca" aria-hidden="true"><i></i></div>
 </div>
 <div id="telon" aria-hidden="true"></div>
+<div id="giro" role="dialog" aria-labelledby="gt" hidden><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="27" y="10" width="26" height="46" rx="5"/><path d="M14 46a28 28 0 0 0 28 24M42 64v6h-6M66 34A28 28 0 0 0 38 10"/></svg><p id="gt" tabindex="-1">Gira el móvil. En horizontal, la isla se ve y se recorre mucho mejor.</p><p class="nota" id="gn">Si la pantalla no gira, desactiva el bloqueo de rotación del móvil.</p><button type="button" class="btn fuerte" id="gira">Jugar en horizontal</button><button type="button" class="btn liso" id="vert">Seguir en vertical</button></div>
 <div id="peli" hidden><button type="button" id="saltar">Saltar</button></div>
 </div>
 <main id="simple">

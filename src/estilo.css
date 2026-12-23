@@ -119,6 +119,14 @@ kbd{font:700 .92rem/1 var(--texto);min-width:1.75rem;padding:.38rem .42rem;borde
 .ajustes dd{color:var(--tinta2)}
 #carta{left:50%;top:50%;translate:-50% -50%;width:min(31rem,92vw);max-height:90vh;border-radius:14px;border-top:12px solid var(--coral)}
 #carta p{margin-bottom:1rem;font-size:1.1rem}
+#giro{position:absolute;inset:0;z-index:3;display:grid;place-content:safe center center;justify-items:center;gap:1rem;padding:1.6rem;overflow:auto;text-align:center;background:radial-gradient(circle at 50% 35%,#1d3266,#0a1730 70%);animation:llega .3s}
+#giro svg{width:7rem;height:7rem;stroke:var(--luz);stroke-width:2.4}
+#giro rect{transform-origin:40px 33px;animation:gira 2.8s ease-in-out infinite}
+@keyframes gira{0%,25%{transform:none}55%,85%{transform:rotate(-90deg)}}
+#giro p{max-width:21rem;font-size:1.2rem;font-weight:700;line-height:1.4;text-wrap:balance}
+#giro .nota{font-size:1rem;font-weight:400;color:#d7e2ec}
+#giro .btn{min-width:15rem}
+#giro .liso{border-color:rgba(255,246,228,.6)}
 #peli{position:absolute;inset:0;pointer-events:none}
 #peli::before,#peli::after{content:"";position:absolute;left:0;right:0;height:8vh;background:#05070d;animation:franja .9s both}
 #peli::before{top:0;transform-origin:0 0}
